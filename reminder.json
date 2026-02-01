@@ -1,0 +1,535 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        -208
+      ],
+      "id": "73ac6095-0f89-430b-a17e-b9ea78124c4b",
+      "name": "Telegram Trigger",
+      "webhookId": "2f54d2f6-69e9-4840-a295-7ee46ed2bf63",
+      "credentials": {
+        "telegramApi": {
+          "id": "sfXs8Kek2uWq4WBa",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ts = $json.message.date; // 1769871080 (seconds)\n\n// Convert to IST\nconst date = new Date(ts * 1000);\n\n// Get ISO date/time in IST\nconst istDate = date.toLocaleDateString(\"en-CA\", {\n  timeZone: \"Asia/Kolkata\"\n});\n\nconst istTime = date.toLocaleTimeString(\"en-GB\", {\n  timeZone: \"Asia/Kolkata\",\n  hour12: false\n});\n\nreturn {\n  ...$json,\n  ist_date: istDate,   // YYYY-MM-DD\n  ist_time: istTime   // HH:MM:SS\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        -208
+      ],
+      "id": "0ef13a90-ea79-48a2-8c4a-04acae5bff02",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You extract a task from a message.\n\nReference IST date/time:\nDate: {{ $json.ist_date }}\nTime: {{ $json.ist_time }}\n\nOutput rules:\n- Use absolute ISO date (YYYY-MM-DD)\n- Use ISO time (HH:MM:SS)\n- Return ONLY raw JSON\n- No markdown, no explanations\n\nReturn exactly this JSON format:\n{\n  \"task\": \"\",\n  \"date\": \"\",\n  \"time\": \"\",\n  \"priority\": \"low | medium | high\",\n  \"category\": \"study | work | personal\",\n  \"confidence\": 0-100\n}\n\nMessage:\n{{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -208,
+        -208
+      ],
+      "id": "4b0464bf-650c-48d7-9f48-1702e48712a3",
+      "name": "AI Agent",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -48
+      ],
+      "id": "e460929f-f040-49f2-8f9f-a29ba2b8be3b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2GoauNVHVAc9z2V6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU",
+          "mode": "list",
+          "cachedResultName": "reminder_spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "task": "={{ $json.task }}",
+            "date": "={{ $json.date }}",
+            "time": "={{ $json.time }}",
+            "priority": "={{ $json.priority }}",
+            "category": "={{ $json.category }}",
+            "confidence": "={{ $json.confidence }}",
+            "status": "pending"
+          },
+          "matchingColumns": [
+            "task"
+          ],
+          "schema": [
+            {
+              "id": "task",
+              "displayName": "task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        -192
+      ],
+      "id": "84dd3a67-5c01-4069-b3af-2ba22bcf2764",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1KqfeIVOF0rzzqiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        96
+      ],
+      "id": "087bc913-50fe-4151-847c-ebc257f2ea74",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== CONFIG =====\nconst timeZone = \"Asia/Kolkata\";      // Your timezone\nconst maxDelayMinutes = 60;           // Maximum late reminder window (1 hour)\n\n// ===== CURRENT TIME =====\nconst now = new Date(\n  new Date().toLocaleString(\"en-US\", { timeZone })\n);\n\nconst today = now.toISOString().slice(0, 10);\nconst nowMinutes = now.getHours() * 60 + now.getMinutes();\n\nconst dueTasks = [];\n\n// ===== LOOP OVER ALL ITEMS =====\nfor (const item of items) {\n  const row = item.json;\n\n  // Skip if already sent\n  if (row.status !== \"pending\") continue;\n\n  // Skip if not today\n  if (row.date !== today) continue;\n\n  // Parse row time HH:MM or HH:MM:SS\n  const timeParts = row.time.split(\":\");\n  const hours = Number(timeParts[0]);\n  const minutes = Number(timeParts[1]);\n  const taskMinutes = hours * 60 + minutes;\n\n  // Check if overdue but within grace period\n  const delay = nowMinutes - taskMinutes;\n\n  if (delay >= 0 && delay <= maxDelayMinutes) {\n    // ✅ Reminder is due or slightly late\n    dueTasks.push({\n      json: row\n    });\n  } else if (delay > maxDelayMinutes) {\n    // ⚠ Too late → optional: mark as missed\n    row.status = \"missed\";\n    dueTasks.push({\n      json: row\n    });\n  }\n}\n\n// ===== RETURN DUE TASKS =====\nreturn dueTasks;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        112
+      ],
+      "id": "4bf429b2-c202-4817-9f68-914ccbbcba4a",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU",
+          "mode": "list",
+          "cachedResultName": "reminder_spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -416,
+        80
+      ],
+      "id": "36fd1939-ffff-46ac-8891-3ff409d31d54",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1KqfeIVOF0rzzqiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1038352952686087",
+        "recipientPhoneNumber": "+919042496792",
+        "textBody": "=⏰ Reminder!  \nTask: {{$json.task}} \nTime: {{$json.time}} \nCategory: {{$json.category}}\nKeep going!!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        96
+      ],
+      "id": "a8e4f667-3423-41e1-a7ab-00e1b51d017e",
+      "name": "Send message",
+      "webhookId": "64132389-3200-4e64-849b-f0d4ef1c2aee",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "miFMYEUjfdyN1kWY",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU",
+          "mode": "list",
+          "cachedResultName": "reminder_spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xIeirjclmlNHGVRgyK9l4O8UaJIrAy8Vqy_luRHBkBU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "sent",
+            "row_number": "={{ $('Code in JavaScript1').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "task",
+              "displayName": "task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        80
+      ],
+      "id": "169b7d5c-e52b-4b72-8599-34fe11d9b4bf",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1KqfeIVOF0rzzqiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output\n  .replace(/```json/g, \"\")\n  .replace(/```/g, \"\")\n  .trim();\n\nconst parsed = JSON.parse(raw);\n\nreturn parsed;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -192
+      ],
+      "id": "711ebba5-4671-4f75-ad57-4b0f0b397b5d",
+      "name": "Code in JavaScript2"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee6ae90023839fd3cf12323bc5ab8ba24c92b2ba98d01081bc62994ca4693bc6"
+  }
+}
